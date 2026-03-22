@@ -54,6 +54,7 @@ make offline-bundle
 
 - 架构说明：[docs/architecture.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/docs/architecture.md)
 - 离线版使用说明：[docs/offline_bundle_usage_guide.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/docs/offline_bundle_usage_guide.md)
+- Windows 离线版使用说明：[docs/windows_offline_bundle_usage_guide.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/docs/windows_offline_bundle_usage_guide.md)
 - 运维指南：[docs/operating_guide.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/docs/operating_guide.md)
 - 迁移指南：[docs/migration.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/docs/migration.md)
 - 发布指南：[docs/release_guide.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/docs/release_guide.md)

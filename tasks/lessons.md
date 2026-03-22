@@ -25,6 +25,8 @@
 - **pandas 2.0.3 需要限制 numpy 主版本**：在新建 `.venv` 时如果不显式约束，`pip` 会安装 `numpy 2.x`，导致 `ValueError: numpy.dtype size changed`。当前项目需要在 `requirements.txt` 中固定 `numpy<2`。
 - **离线包 wheelhouse 验证依赖真实网络**：`build_offline_bundle.py --force --json` 在受限沙箱里可能因为无法访问包源而失败，需区分环境网络问题和项目构建逻辑问题；发布前至少做一次可联网环境下的完整验证。
 - **离线安装不要做在线 pip 升级**：只要进入 `WHEELHOUSE_DIR` 离线模式，就应避免任何额外联网动作；哪怕最终未失败，也会制造伪离线行为和噪音日志。
+- **Windows Python 3.12 不能直接复用当前 requirements.txt**：`pandas==2.0.3` 没有 `cp312 win_amd64` wheel，Windows 离线包要单独维护 [requirements_windows_py312.txt](/Users/butianzheng/Documents/trae_projects/ModernDataStack/scripts/requirements_windows_py312.txt)。
+- **脚本直跑要验证真实入口**：像 `python3 scripts/build_windows_offline_bundle.py` 这类发布命令，不能只测模块导入；必须补一个直接执行脚本的回归测试，避免 `sys.path`/包导入问题漏掉。
 
 ## Pipeline 相关
 

@@ -60,6 +60,35 @@ dist/offline_bundle.zip
 
 - `dist/offline_bundle.zip`
 
+## 构建 Windows 离线发布包
+
+如需面向 `Windows 10 x64 + Python 3.12` 交付，请执行：
+
+```bash
+make offline-bundle-windows
+```
+
+默认输出：
+
+```text
+dist/offline_bundle_windows/
+dist/offline_bundle_windows.zip
+```
+
+Windows 包关键差异：
+
+- 根目录入口为 `install_offline_bundle.bat`
+- `wheelhouse/` 为 `win_amd64 + Python 3.12` 目标轮子
+- 依赖锁定文件为 `scripts/requirements_windows_py312.txt`
+- 使用说明入口为 `project/docs/windows_offline_bundle_usage_guide.md`
+
+建议交付前核对：
+
+- `dist/offline_bundle_windows.zip`
+- `dist/offline_bundle_windows/install_offline_bundle.bat`
+- `dist/offline_bundle_windows/bundle_manifest.json`
+- `dist/offline_bundle_windows/project/docs/windows_offline_bundle_usage_guide.md`
+
 ## 离线安装
 
 在发布包目录执行：

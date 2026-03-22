@@ -7,7 +7,7 @@ DBT_COMMAND ?= $(VENV_DIR)/bin/dbt
 
 export DBT_COMMAND
 
-.PHONY: help bootstrap init-db migrate mock-data healthcheck test dbt-build dbt-test dbt-docs smoke smoke-json pipeline export offline-bundle metadata-validate metadata-doctor metadata-sync-dbt-docs metadata-refresh-analysis metadata-export-assets clean
+.PHONY: help bootstrap init-db migrate mock-data healthcheck test dbt-build dbt-test dbt-docs smoke smoke-json pipeline export offline-bundle offline-bundle-windows metadata-validate metadata-doctor metadata-sync-dbt-docs metadata-refresh-analysis metadata-export-assets clean
 
 help:
 	@echo "Available targets:"
@@ -30,6 +30,7 @@ help:
 	@echo "  make metadata-refresh-analysis # 刷新中文分析视图"
 	@echo "  make metadata-export-assets # 导出 metadata 交付产物"
 	@echo "  make offline-bundle # 构建离线发布包"
+	@echo "  make offline-bundle-windows # 构建 Windows 离线发布包"
 	@echo "  make clean        # 清理本地运行产物"
 
 bootstrap:
@@ -88,6 +89,9 @@ metadata-export-assets:
 
 offline-bundle:
 	$(PYTHON) scripts/build_offline_bundle.py
+
+offline-bundle-windows:
+	python3 scripts/build_windows_offline_bundle.py
 
 clean:
 	rm -rf $(VENV_DIR)

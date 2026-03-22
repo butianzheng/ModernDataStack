@@ -1006,3 +1006,56 @@
 
 - 当前项目已完成正式封装，可直接以 `dist/offline_bundle.zip` 作为标准交付物。
 - 详细使用说明已随包交付，接收方可按文档独立完成安装、验收和日常运行。
+
+---
+
+# 任务：补齐 Windows 离线发布版能力
+
+日期：2026-03-23
+目标：补齐面向 Windows 10 x64 + Python 3.12 的离线发布版能力，覆盖 Windows wheelhouse、Windows 安装入口、Windows 使用文档与正式交付物。
+
+## 计划
+
+- [x] 实现 Windows 专用离线打包脚本
+- [x] 补齐 Windows 安装脚本与常用运行入口
+- [x] 补齐 Windows 离线使用文档并接入发布说明
+- [x] 完成本地构建验证并更新审查结论
+
+## 审查结论
+
+### 已完成项
+
+- 新增 [build_windows_offline_bundle.py](/Users/butianzheng/Documents/trae_projects/ModernDataStack/scripts/build_windows_offline_bundle.py)
+  - 支持构建 `win_amd64 + Python 3.12` 目标 wheelhouse
+  - 默认使用 [requirements_windows_py312.txt](/Users/butianzheng/Documents/trae_projects/ModernDataStack/scripts/requirements_windows_py312.txt)
+  - 输出 `dist/offline_bundle_windows/` 与 `dist/offline_bundle_windows.zip`
+- 新增 Windows 安装与环境入口
+  - [install_offline_bundle.bat](/Users/butianzheng/Documents/trae_projects/ModernDataStack/scripts/install_offline_bundle.bat)
+  - [bootstrap_env.bat](/Users/butianzheng/Documents/trae_projects/ModernDataStack/scripts/bootstrap_env.bat)
+- 新增 Windows 使用说明 [windows_offline_bundle_usage_guide.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/docs/windows_offline_bundle_usage_guide.md)
+- 更新发布入口与说明
+  - [Makefile](/Users/butianzheng/Documents/trae_projects/ModernDataStack/Makefile)
+  - [README.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/README.md)
+  - [release_guide.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/docs/release_guide.md)
+- 补充并通过 Windows 打包回归测试 [test_build_windows_offline_bundle.py](/Users/butianzheng/Documents/trae_projects/ModernDataStack/tests/test_build_windows_offline_bundle.py)
+  - 校验包结构
+  - 校验 CLI 直接执行入口
+  - 校验默认依赖清单选择
+
+### 本地验证
+
+- `./.venv/bin/python -m unittest tests.test_build_windows_offline_bundle tests.test_build_offline_bundle`：通过
+  - 共 `4` 个测试
+- `python3 scripts/build_windows_offline_bundle.py --force --json`：通过
+  - 已成功下载 Windows `cp312 win_amd64` 轮子
+  - 已生成 [offline_bundle_windows](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows) 与 [offline_bundle_windows.zip](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows.zip)
+- 产物核对：通过
+  - [bundle_manifest.json](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows/bundle_manifest.json)
+  - [install_offline_bundle.bat](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows/install_offline_bundle.bat)
+  - [windows_offline_bundle_usage_guide.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows/project/docs/windows_offline_bundle_usage_guide.md)
+
+### 当前结论
+
+- Windows 离线发布版已具备正式交付能力，目标环境为 `Windows 10 x64 + Python 3.12`。
+- 当前标准交付物为 [offline_bundle_windows.zip](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows.zip)。
+- 当前主机是 macOS，只完成了构建与产物核对，未在本机实际执行 `.bat` 安装流程；最终安装验收需在 Windows 离线电脑按文档再跑一遍。

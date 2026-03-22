@@ -52,7 +52,11 @@ def _ignore_items(src_dir, names):
     return ignored
 
 
-def copy_project(project_output_dir: Path):
+def copy_project(
+    project_output_dir: Path,
+    install_script_src: Path | None = None,
+    install_script_name: str = "install_offline_bundle.sh",
+):
     project_output_dir.mkdir(parents=True, exist_ok=True)
 
     copied = []
@@ -68,10 +72,11 @@ def copy_project(project_output_dir: Path):
             shutil.copy2(src, dst)
         copied.append(rel_path)
 
-    install_script_src = PROJECT_ROOT / "scripts" / "install_offline_bundle.sh"
-    install_script_dst = project_output_dir.parent / "install_offline_bundle.sh"
+    install_script_src = install_script_src or (PROJECT_ROOT / "scripts" / install_script_name)
+    install_script_dst = project_output_dir.parent / install_script_name
     shutil.copy2(install_script_src, install_script_dst)
-    install_script_dst.chmod(0o755)
+    if install_script_dst.suffix == ".sh":
+        install_script_dst.chmod(0o755)
 
     return copied
 
@@ -92,7 +97,7 @@ def build_wheelhouse(wheelhouse_dir: Path):
     return cmd
 
 
-def write_manifest(output_dir: Path, copied_items, wheelhouse_built: bool):
+def write_manifest(output_dir: Path, copied_items, wheelhouse_built: bool, extra_fields: dict | None = None):
     manifest = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "project_root": str(PROJECT_ROOT),
@@ -100,6 +105,8 @@ def write_manifest(output_dir: Path, copied_items, wheelhouse_built: bool):
         "copied_items": copied_items,
         "wheelhouse_built": wheelhouse_built,
     }
+    if extra_fields:
+        manifest.update(extra_fields)
     manifest_path = output_dir / "bundle_manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return manifest_path
