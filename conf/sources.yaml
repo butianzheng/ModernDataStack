@@ -1,0 +1,36 @@
+sources:
+  - name: orders
+    enabled: true
+    source_type: db2_mock
+    source_table: ORDERS
+    raw_table: raw_db2_orders
+    load_mode: timestamp_incremental
+    primary_key: ORDER_ID
+    incremental_key: UPDATE_TIME
+    mock_file: data/mock_orders.csv
+
+  - name: process
+    enabled: true
+    source_type: db2_mock
+    source_table: PROCESS
+    raw_table: raw_db2_process
+    load_mode: full_refresh
+    primary_key: PROCESS_ID
+    mock_file: data/mock_process.csv
+
+  - name: materials
+    enabled: true
+    source_type: csv
+    file_path: data/mock_materials.csv
+    raw_table: raw_db2_materials
+    load_mode: full_refresh
+    primary_key: MATERIAL_ID
+
+  - name: capacity_plan
+    enabled: true
+    source_type: excel
+    file_path: data/capacity_plan.xlsx
+    sheet_name: Sheet1
+    raw_table: raw_file_capacity
+    load_mode: full_refresh
+    primary_key: PLAN_ID

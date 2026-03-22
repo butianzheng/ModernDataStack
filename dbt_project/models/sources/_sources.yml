@@ -1,0 +1,34 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: raw_db2_orders
+        description: "订单原始表"
+        columns:
+          - name: ORDER_ID
+            tests:
+              - not_null
+              - unique
+      - name: raw_db2_process
+        description: "工序原始表"
+        columns:
+          - name: PROCESS_ID
+            tests:
+              - not_null
+              - unique
+      - name: raw_db2_materials
+        description: "物料原始表"
+        columns:
+          - name: MATERIAL_ID
+            tests:
+              - not_null
+              - unique
+      - name: raw_file_capacity
+        description: "产能计划原始表"
+        columns:
+          - name: PLAN_ID
+            tests:
+              - not_null
+              - unique

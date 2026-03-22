@@ -1,0 +1,41 @@
+name: smoke
+
+"on":
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DBT_COMMAND: ${{ github.workspace }}/.venv/bin/dbt
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Bootstrap .venv
+        run: make bootstrap
+
+      - name: Init DuckDB
+        run: make init-db
+
+      - name: Run Migrations
+        run: make migrate
+
+      - name: Run Python Tests
+        run: make test
+
+      - name: Run Smoke
+        run: make smoke
+
+      - name: Generate dbt Docs
+        run: make dbt-docs

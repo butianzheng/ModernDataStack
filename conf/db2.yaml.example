@@ -1,0 +1,11 @@
+# DB2 连接配置模板
+# 可复制为 conf/db2.yaml 后按实际环境填写
+# 也可直接使用环境变量覆盖：
+# DB2_HOST / DB2_PORT / DB2_DATABASE / DB2_USER / DB2_PASSWORD / DB2_SCHEMA
+db2:
+  host: your-db2-host
+  port: 50000
+  database: YOUR_DB
+  user: your_user
+  password: your_password
+  schema: YOUR_SCHEMA

@@ -1,0 +1,39 @@
+version: 2
+models:
+- name: int_contract_process
+  description: 订单工序关联
+  columns:
+  - name: order_id
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_orders')
+          field: order_id
+    description: 订单号(order_id)：订单唯一标识
+  - name: process_id
+    tests:
+    - not_null
+    description: 工序编号(process_id)：工序唯一标识
+- name: int_material_inventory
+  description: 物料库存聚合
+  columns:
+  - name: warehouse
+    tests:
+    - not_null
+    description: 仓库(warehouse)：所属仓库
+  - name: material_name
+    tests:
+    - not_null
+    description: 物料名称(material_name)：物料名称
+- name: int_capacity_ready
+  description: 产能达成率
+  columns:
+  - name: line_name
+    tests:
+    - not_null
+    description: 产线(line_name)：产线名称
+  - name: plan_date
+    tests:
+    - not_null
+    description: 计划日期(plan_date)：计划执行日期

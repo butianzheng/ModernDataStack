@@ -1,0 +1,7 @@
+offline_data_platform:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "../storage/warehouse.duckdb"
+      threads: 4

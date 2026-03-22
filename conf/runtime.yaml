@@ -1,0 +1,17 @@
+app:
+  name: offline-data-platform
+  env: dev
+  timezone: Asia/Shanghai
+
+paths:
+  duckdb_file: storage/warehouse.duckdb
+  log_dir: logs/
+  export_dir: exports/
+
+pipeline:
+  default_job: daily
+  stop_on_dbt_test_fail: true
+  stop_on_quality_fail: false
+
+schema_sync:
+  on_type_change: promote

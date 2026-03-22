@@ -1,0 +1,108 @@
+version: 2
+models:
+- name: stg_orders
+  description: 订单标准化
+  columns:
+  - name: order_id
+    tests:
+    - not_null
+    - unique
+    description: 订单号(order_id)：订单唯一标识
+  - name: amount
+    tests:
+    - not_null
+    description: 订单金额(amount)：订单金额
+  - name: status
+    tests:
+    - accepted_values:
+        arguments:
+          values:
+          - OPEN
+          - IN_PROGRESS
+          - COMPLETED
+          - CANCELLED
+    description: 原始订单状态(status)：原始订单状态
+- name: stg_process
+  description: 工序标准化
+  columns:
+  - name: process_id
+    tests:
+    - not_null
+    - unique
+    description: 工序编号(process_id)：工序唯一标识
+  - name: order_id
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_orders')
+          field: order_id
+    description: 订单号(order_id)：所属订单编号
+  - name: status
+    tests:
+    - accepted_values:
+        arguments:
+          values:
+          - PENDING
+          - RUNNING
+          - DONE
+          - FAILED
+    description: 工序状态(status)：原始工序状态
+  - name: step_name
+    tests:
+    - accepted_values:
+        arguments:
+          values:
+          - CUTTING
+          - WELDING
+          - ASSEMBLY
+          - PAINTING
+          - INSPECTION
+          - PACKING
+    description: 工序名称(step_name)：工艺步骤名称
+- name: stg_materials
+  description: 物料标准化
+  columns:
+  - name: material_id
+    tests:
+    - not_null
+    - unique
+    description: 物料编号(material_id)：物料唯一标识
+  - name: unit
+    tests:
+    - accepted_values:
+        arguments:
+          values:
+          - KG
+          - PCS
+          - M
+          - L
+          - SET
+    description: 单位(unit)：库存计量单位
+  - name: warehouse
+    tests:
+    - accepted_values:
+        arguments:
+          values:
+          - WH-A
+          - WH-B
+          - WH-C
+    description: 仓库(warehouse)：所属仓库
+- name: stg_capacity
+  description: 产能计划标准化
+  columns:
+  - name: plan_id
+    tests:
+    - not_null
+    - unique
+    description: 计划编号(plan_id)：产能计划唯一标识
+  - name: line_name
+    tests:
+    - accepted_values:
+        arguments:
+          values:
+          - LINE-A
+          - LINE-B
+          - LINE-C
+          - LINE-D
+    description: 产线(line_name)：产线名称

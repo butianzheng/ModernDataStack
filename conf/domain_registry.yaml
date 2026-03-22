@@ -1,0 +1,26 @@
+domains:
+  - domain: orders
+    source_name: orders
+    stg_model: stg_orders
+    mart_models:
+      - mart_contract_tracking
+    is_core: true
+
+  - domain: process
+    source_name: process
+    stg_model: stg_process
+    mart_models: []
+    is_core: false
+
+  - domain: materials
+    source_name: materials
+    stg_model: stg_materials
+    mart_models: []
+    is_core: false
+
+  - domain: capacity_plan
+    source_name: capacity_plan
+    stg_model: stg_capacity
+    mart_models:
+      - mart_process_summary
+    is_core: true

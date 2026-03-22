@@ -1,0 +1,35 @@
+# 业务质量规则配置
+
+quality_rules:
+  # 行数波动检查
+  row_count_checks:
+    - target: mart_contract_tracking
+      schema: marts
+      min_rows: 10
+      max_deviation_pct: 50
+      history_mean_min_samples: 2
+      history_mean_max_deviation_pct: 50
+    - target: mart_process_summary
+      schema: marts
+      min_rows: 1
+      max_deviation_pct: 50
+      history_mean_min_samples: 2
+      history_mean_max_deviation_pct: 50
+
+  # 指标波动检查（自定义 SQL）
+  metric_checks:
+    - name: total_order_amount
+      description: "订单总金额波动"
+      metric_sql: "SELECT SUM(amount) FROM marts.mart_contract_tracking"
+      max_deviation_pct: 20
+      history_mean_min_samples: 2
+      history_mean_max_deviation_pct: 20
+    - name: avg_achievement_rate
+      description: "平均产能达成率波动"
+      metric_sql: "SELECT AVG(overall_achievement_rate) FROM marts.mart_process_summary"
+      max_deviation_pct: 30
+      history_mean_min_samples: 2
+      history_mean_max_deviation_pct: 30
+
+  # 对账规则（已迁移到 reconciliation.py 内置，此处可追加自定义）
+  reconciliation_checks: []

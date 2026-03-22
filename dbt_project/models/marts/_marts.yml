@@ -1,0 +1,50 @@
+version: 2
+models:
+- name: mart_contract_tracking
+  description: 合同跟踪主题表
+  columns:
+  - name: order_id
+    tests:
+    - not_null
+    - unique
+    - relationships:
+        arguments:
+          to: ref('stg_orders')
+          field: order_id
+    description: 订单号(order_id)：订单唯一标识
+  - name: amount
+    tests:
+    - not_null
+    description: 订单金额(amount)：订单金额
+  - name: order_status
+    tests:
+    - accepted_values:
+        arguments:
+          values:
+          - OPEN
+          - IN_PROGRESS
+          - COMPLETED
+          - CANCELLED
+    description: 汇总订单状态(order_status)：订单维度状态
+  - name: completion_rate
+    description: 工序完成率(%)
+- name: mart_process_summary
+  description: 工序产能汇总
+  columns:
+  - name: line_name
+    tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - LINE-A
+          - LINE-B
+          - LINE-C
+          - LINE-D
+    description: 产线(line_name)：产线名称
+  - name: product
+    tests:
+    - not_null
+    description: 产品(product)：计划产品名称
+  - name: overall_achievement_rate
+    description: 总体产能达成率(%)

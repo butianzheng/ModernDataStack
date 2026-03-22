@@ -1,0 +1,18 @@
+exports:
+  - name: contract_tracking_csv
+    enabled: true
+    source_model: mart_contract_tracking
+    source_schema: marts
+    format: csv
+    header_mode: en
+    output_path: exports/csv/
+    file_name_pattern: contract_tracking_{run_date}.csv
+
+  - name: process_summary_excel
+    enabled: true
+    source_model: mart_process_summary
+    source_schema: marts
+    format: excel
+    header_mode: en
+    output_path: exports/excel/
+    file_name_pattern: process_summary_{run_date}.xlsx

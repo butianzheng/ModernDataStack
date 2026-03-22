@@ -1,0 +1,232 @@
+fields:
+  - domain: orders
+    raw_name: ORDER_ID
+    canonical_name: order_id
+    zh_name: 订单号
+    description: 订单唯一标识
+    required_level: required
+  - domain: orders
+    raw_name: CUSTOMER_ID
+    canonical_name: customer_id
+    zh_name: 客户编号
+    description: 客户主数据编号
+    required_level: required
+  - domain: orders
+    raw_name: ORDER_DATE
+    canonical_name: order_date
+    zh_name: 下单日期
+    description: 订单创建日期
+    required_level: required
+  - domain: orders
+    raw_name: AMOUNT
+    canonical_name: amount
+    zh_name: 订单金额
+    description: 订单金额
+    required_level: required
+  - domain: orders
+    raw_name: STATUS
+    canonical_name: status
+    zh_name: 原始订单状态
+    description: 原始订单状态
+    required_level: required
+  - domain: orders
+    raw_name: UPDATE_TIME
+    canonical_name: update_time
+    zh_name: 更新时间
+    description: 原始记录更新时间
+    required_level: optional
+  - domain: orders
+    raw_name: order_status
+    canonical_name: order_status
+    zh_name: 汇总订单状态
+    description: 订单维度状态
+    required_level: required
+  - domain: orders
+    raw_name: total_steps
+    canonical_name: total_steps
+    zh_name: 总工序数
+    description: 订单关联工序总数
+    required_level: optional
+  - domain: orders
+    raw_name: completed_steps
+    canonical_name: completed_steps
+    zh_name: 已完成工序数
+    description: 已完成工序数量
+    required_level: optional
+  - domain: orders
+    raw_name: completion_rate
+    canonical_name: completion_rate
+    zh_name: 完成率
+    description: 工序完成率百分比
+    required_level: optional
+  - domain: orders
+    raw_name: earliest_start
+    canonical_name: earliest_start
+    zh_name: 最早开工时间
+    description: 订单最早工序开始时间
+    required_level: optional
+  - domain: orders
+    raw_name: latest_end
+    canonical_name: latest_end
+    zh_name: 最晚完工时间
+    description: 订单最晚工序结束时间
+    required_level: optional
+  - domain: orders
+    raw_name: total_duration_hours
+    canonical_name: total_duration_hours
+    zh_name: 总耗时小时数
+    description: 订单关联工序总耗时
+    required_level: optional
+
+  - domain: process
+    raw_name: PROCESS_ID
+    canonical_name: process_id
+    zh_name: 工序编号
+    description: 工序唯一标识
+    required_level: required
+  - domain: process
+    raw_name: ORDER_ID
+    canonical_name: order_id
+    zh_name: 订单号
+    description: 所属订单编号
+    required_level: required
+  - domain: process
+    raw_name: STEP_NAME
+    canonical_name: step_name
+    zh_name: 工序名称
+    description: 工艺步骤名称
+    required_level: required
+  - domain: process
+    raw_name: START_TIME
+    canonical_name: start_time
+    zh_name: 开始时间
+    description: 工序开始时间
+    required_level: optional
+  - domain: process
+    raw_name: END_TIME
+    canonical_name: end_time
+    zh_name: 结束时间
+    description: 工序结束时间
+    required_level: optional
+  - domain: process
+    raw_name: STATUS
+    canonical_name: status
+    zh_name: 工序状态
+    description: 原始工序状态
+    required_level: required
+
+  - domain: materials
+    raw_name: MATERIAL_ID
+    canonical_name: material_id
+    zh_name: 物料编号
+    description: 物料唯一标识
+    required_level: required
+  - domain: materials
+    raw_name: MATERIAL_NAME
+    canonical_name: material_name
+    zh_name: 物料名称
+    description: 物料名称
+    required_level: required
+  - domain: materials
+    raw_name: QUANTITY
+    canonical_name: quantity
+    zh_name: 数量
+    description: 当前库存数量
+    required_level: required
+  - domain: materials
+    raw_name: UNIT
+    canonical_name: unit
+    zh_name: 单位
+    description: 库存计量单位
+    required_level: required
+  - domain: materials
+    raw_name: WAREHOUSE
+    canonical_name: warehouse
+    zh_name: 仓库
+    description: 所属仓库
+    required_level: required
+  - domain: materials
+    raw_name: UPDATE_TIME
+    canonical_name: update_time
+    zh_name: 更新时间
+    description: 库存记录更新时间
+    required_level: optional
+
+  - domain: capacity_plan
+    raw_name: PLAN_ID
+    canonical_name: plan_id
+    zh_name: 计划编号
+    description: 产能计划唯一标识
+    required_level: required
+  - domain: capacity_plan
+    raw_name: LINE_NAME
+    canonical_name: line_name
+    zh_name: 产线
+    description: 产线名称
+    required_level: required
+  - domain: capacity_plan
+    raw_name: PRODUCT
+    canonical_name: product
+    zh_name: 产品
+    description: 计划产品名称
+    required_level: required
+  - domain: capacity_plan
+    raw_name: PLANNED_QTY
+    canonical_name: planned_qty
+    zh_name: 计划数量
+    description: 计划生产数量
+    required_level: required
+  - domain: capacity_plan
+    raw_name: ACTUAL_QTY
+    canonical_name: actual_qty
+    zh_name: 实际数量
+    description: 实际生产数量
+    required_level: required
+  - domain: capacity_plan
+    raw_name: PLAN_DATE
+    canonical_name: plan_date
+    zh_name: 计划日期
+    description: 计划执行日期
+    required_level: required
+  - domain: capacity_plan
+    raw_name: plan_count
+    canonical_name: plan_count
+    zh_name: 计划条数
+    description: 汇总计划记录数
+    required_level: optional
+  - domain: capacity_plan
+    raw_name: total_planned
+    canonical_name: total_planned
+    zh_name: 计划总量
+    description: 计划数量汇总
+    required_level: optional
+  - domain: capacity_plan
+    raw_name: total_actual
+    canonical_name: total_actual
+    zh_name: 实际总量
+    description: 实际数量汇总
+    required_level: optional
+  - domain: capacity_plan
+    raw_name: overall_achievement_rate
+    canonical_name: overall_achievement_rate
+    zh_name: 总体达成率
+    description: 总体产能达成率百分比
+    required_level: optional
+  - domain: capacity_plan
+    raw_name: earliest_plan_date
+    canonical_name: earliest_plan_date
+    zh_name: 最早计划日期
+    description: 汇总范围最早计划日期
+    required_level: optional
+  - domain: capacity_plan
+    raw_name: latest_plan_date
+    canonical_name: latest_plan_date
+    zh_name: 最晚计划日期
+    description: 汇总范围最晚计划日期
+    required_level: optional
+  - domain: capacity_plan
+    raw_name: avg_achievement_rate
+    canonical_name: avg_achievement_rate
+    zh_name: 平均达成率
+    description: 平均单计划达成率百分比
+    required_level: optional
