@@ -22,6 +22,7 @@ DEFAULT_TARGET_PYTHON_VERSION = "3.12"
 DEFAULT_TARGET_IMPLEMENTATION = "cp"
 WINDOWS_INSTALL_SCRIPT_NAME = "install_offline_bundle.bat"
 WINDOWS_POWERSHELL_INSTALL_SCRIPT_NAME = "install_offline_bundle.ps1"
+WINDOWS_PYTHON_INSTALL_SCRIPT_NAME = "install_offline_bundle.py"
 DEFAULT_WINDOWS_REQUIREMENTS_FILE = PROJECT_ROOT / "scripts" / "requirements_windows_py312.txt"
 
 
@@ -114,6 +115,10 @@ def build_windows_bundle(
         PROJECT_ROOT / "scripts" / WINDOWS_POWERSHELL_INSTALL_SCRIPT_NAME,
         output_dir / WINDOWS_POWERSHELL_INSTALL_SCRIPT_NAME,
     )
+    shutil.copy2(
+        PROJECT_ROOT / "scripts" / WINDOWS_PYTHON_INSTALL_SCRIPT_NAME,
+        output_dir / WINDOWS_PYTHON_INSTALL_SCRIPT_NAME,
+    )
 
     wheelhouse_built = False
     wheel_cmd = None
@@ -138,6 +143,7 @@ def build_windows_bundle(
             "target_python_version": target_python_version,
             "install_entry": WINDOWS_INSTALL_SCRIPT_NAME,
             "install_entry_powershell": WINDOWS_POWERSHELL_INSTALL_SCRIPT_NAME,
+            "install_entry_python": WINDOWS_PYTHON_INSTALL_SCRIPT_NAME,
             "requirements_file": str(requirements_path),
         },
     )
@@ -154,6 +160,7 @@ def build_windows_bundle(
         "target_platform": target_platform,
         "target_python_version": target_python_version,
         "install_entry_powershell": WINDOWS_POWERSHELL_INSTALL_SCRIPT_NAME,
+        "install_entry_python": WINDOWS_PYTHON_INSTALL_SCRIPT_NAME,
         "requirements_file": str(requirements_path),
     }
 

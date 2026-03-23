@@ -1095,7 +1095,7 @@
 ### 本地验证
 
 - `./.venv/bin/python -m unittest tests.test_build_windows_offline_bundle tests.test_build_offline_bundle`：通过
-  - 共 `4` 个测试
+  - 共 `5` 个测试
 - `python3 scripts/build_windows_offline_bundle.py --force --json`：通过
   - 已重新生成正式 Windows 离线包
 - 产物核对：通过
@@ -1108,3 +1108,59 @@
 
 - Windows 离线包现在提供 PowerShell 一等入口，推荐在离线电脑使用 `install_offline_bundle.ps1` 安装。
 - 兼容入口 `install_offline_bundle.bat` 继续保留。
+- 已修复 PowerShell 提示文案中的字符串转义问题，避免脚本在解析阶段报“字符串缺少终止符”。
+
+---
+
+# 任务：切换 Windows 离线安装主入口到 Python
+
+日期：2026-03-23
+目标：将 Windows 离线发布包的安装主入口切换为 `install_offline_bundle.py`，避免继续依赖 PowerShell/cmd 解析差异；`.ps1/.bat` 仅保留为薄封装。
+
+## 计划
+
+- [x] 新增 Python 安装器并覆盖现有安装闭环
+- [x] 调整 `.ps1/.bat` 为调用 Python 安装器的薄封装
+- [x] 更新测试、文档与发布说明
+- [x] 重新生成正式 Windows 离线包并记录结果
+
+## 审查结论
+
+### 已完成项
+
+- 新增 Windows Python 主安装器 [install_offline_bundle.py](/Users/butianzheng/Documents/trae_projects/ModernDataStack/scripts/install_offline_bundle.py)
+  - 负责复制 `db2.yaml`
+  - 创建 `.venv`
+  - 从 `wheelhouse` 离线安装依赖
+  - 初始化 DuckDB
+- 调整 Windows 包根入口
+  - [install_offline_bundle.ps1](/Users/butianzheng/Documents/trae_projects/ModernDataStack/scripts/install_offline_bundle.ps1) 改为 PowerShell 薄封装
+  - [install_offline_bundle.bat](/Users/butianzheng/Documents/trae_projects/ModernDataStack/scripts/install_offline_bundle.bat) 改为 cmd 薄封装
+- 增强 [build_windows_offline_bundle.py](/Users/butianzheng/Documents/trae_projects/ModernDataStack/scripts/build_windows_offline_bundle.py)
+  - 发布包根目录新增 `install_offline_bundle.py`
+  - manifest 新增 `install_entry_python`
+- 更新文档
+  - [windows_offline_bundle_usage_guide.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/docs/windows_offline_bundle_usage_guide.md) 改为默认使用 `python .\install_offline_bundle.py`
+  - [release_guide.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/docs/release_guide.md) 补充 Python 主入口
+- 扩展 Windows 打包测试 [test_build_windows_offline_bundle.py](/Users/butianzheng/Documents/trae_projects/ModernDataStack/tests/test_build_windows_offline_bundle.py)
+  - 校验 `install_offline_bundle.py`
+  - 校验 `.ps1/.bat` 薄封装
+  - 校验 manifest 中 Python 入口字段
+
+### 本地验证
+
+- `./.venv/bin/python -m unittest tests.test_build_windows_offline_bundle tests.test_build_offline_bundle`：通过
+  - 共 `6` 个测试
+- `python3 scripts/build_windows_offline_bundle.py --force --json`：通过
+  - 已重新生成正式 Windows 离线包
+- 产物核对：通过
+  - [install_offline_bundle.py](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows/install_offline_bundle.py)
+  - [install_offline_bundle.ps1](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows/install_offline_bundle.ps1)
+  - [install_offline_bundle.bat](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows/install_offline_bundle.bat)
+  - [bundle_manifest.json](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows/bundle_manifest.json)
+  - [offline_bundle_windows.zip](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows.zip)
+
+### 当前结论
+
+- Windows 离线安装主入口已切换为 Python，推荐在离线电脑执行 `python .\install_offline_bundle.py`。
+- `PowerShell/cmd` 入口继续保留，但只负责调用 Python 安装器，不再承载安装逻辑。

@@ -14,18 +14,38 @@ REQUIRED_MODULES = [
     ("pandas", "pandas"),
     ("openpyxl", "openpyxl"),
     ("PyYAML", "yaml"),
-    ("ibm_db", "ibm_db"),
 ]
 
 
-def _check_python_dependencies():
+def _requires_live_db2_driver(project_context: dict) -> bool:
+    sources = project_context.get("sources_config", {}).get("sources", [])
+    for source in sources:
+        if not source.get("enabled", True):
+            continue
+        if source.get("source_type") == "db2":
+            return True
+    return False
+
+
+def _check_python_dependencies(include_ibm_db: bool = False):
+    required_modules = list(REQUIRED_MODULES)
+    if include_ibm_db:
+        required_modules.append(("ibm_db", "ibm_db"))
+
     missing = []
-    for label, module_name in REQUIRED_MODULES:
+    for label, module_name in required_modules:
         try:
             importlib.import_module(module_name)
         except ImportError:
             missing.append(label)
     return missing
+
+
+def _dbt_debug_is_soft_pass(debug_result: dict) -> bool:
+    if debug_result.get("success"):
+        return False
+    output = debug_result.get("output", "")
+    return "Connection test: [OK connection ok]" in output and "git" in output and "[ERROR]" in output
 
 
 def run_healthcheck() -> dict:
@@ -35,6 +55,7 @@ def run_healthcheck() -> dict:
     conf_dir = get_conf_dir()
     runtime_config = project_context["runtime_config"]
     checks = []
+    warnings = []
 
     # 1. 检查配置文件
     for conf_file in [
@@ -65,11 +86,14 @@ def run_healthcheck() -> dict:
         logger.error(f"dbt profile 缺失: {PROFILES_FILE}")
 
     # 4. 检查 Python 依赖
-    missing_modules = _check_python_dependencies()
+    needs_ibm_db = _requires_live_db2_driver(project_context)
+    missing_modules = _check_python_dependencies(include_ibm_db=needs_ibm_db)
     deps_ok = len(missing_modules) == 0
     checks.append({"name": "Python 依赖", "passed": deps_ok})
     if not deps_ok:
         logger.error(f"Python 依赖缺失: {', '.join(missing_modules)}")
+    elif not needs_ibm_db:
+        warnings.append("当前未启用真实 db2 数据源，跳过 ibm_db 强依赖检查")
 
     # 5. 检查 dbt 命令可用
     dbt_status = resolve_dbt_command()
@@ -83,7 +107,11 @@ def run_healthcheck() -> dict:
     if dbt_ok and profile_exists:
         debug_result = run_dbt_debug(timeout=60)
         dbt_debug_ok = debug_result["success"]
-        if not dbt_debug_ok:
+        if not dbt_debug_ok and _dbt_debug_is_soft_pass(debug_result):
+            dbt_debug_ok = True
+            warnings.append("dbt debug 检测到 git 缺失，但 DuckDB 连接正常，降级为 warning")
+            logger.warning(f"dbt debug 降级为 warning: {debug_result['output'].strip()}")
+        elif not dbt_debug_ok:
             logger.error(f"dbt debug 失败: {debug_result['output'].strip()}")
     else:
         logger.error("dbt debug 跳过：dbt 命令或 profile 文件不可用")
@@ -109,4 +137,4 @@ def run_healthcheck() -> dict:
             logger.error(f"  {err}")
 
     passed = all(c["passed"] for c in checks)
-    return {"passed": passed, "checks": checks}
+    return {"passed": passed, "checks": checks, "warnings": warnings}

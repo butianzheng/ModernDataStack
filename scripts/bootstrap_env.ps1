@@ -56,8 +56,8 @@ Write-Host ""
 Write-Host "环境初始化完成。"
 Write-Host ""
 Write-Host "推荐后续命令："
-Write-Host "  `$env:DBT_COMMAND = `"$venvDir\Scripts\dbt.exe`""
-Write-Host "  & `"$venvPython`" `"ops\run_smoke.py`" --job smoke --skip-export"
+Write-Host ('  $env:DBT_COMMAND = "' + (Join-Path $venvDir "Scripts\dbt.exe") + '"')
+Write-Host ('  & "' + $venvPython + '" "ops\run_smoke.py" --job smoke --skip-export')
 Write-Host ""
 Write-Host "离线安装时可设置："
-Write-Host "  `$env:WHEELHOUSE_DIR = `"C:\path\to\wheelhouse`"; & .\scripts\bootstrap_env.ps1"
+Write-Host '  $env:WHEELHOUSE_DIR = "C:\path\to\wheelhouse"; & .\scripts\bootstrap_env.ps1'

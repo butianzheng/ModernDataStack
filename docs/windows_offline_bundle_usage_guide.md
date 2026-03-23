@@ -28,6 +28,7 @@ offline_bundle_windows.zip
 ```text
 offline_bundle_windows/
 ├── bundle_manifest.json
+├── install_offline_bundle.py
 ├── install_offline_bundle.bat
 ├── install_offline_bundle.ps1
 ├── project/
@@ -36,8 +37,9 @@ offline_bundle_windows/
 
 关键文件：
 
-- `install_offline_bundle.ps1`：推荐的 PowerShell 离线安装入口
-- `install_offline_bundle.bat`：兼容的 cmd 安装入口
+- `install_offline_bundle.py`：推荐的 Python 主安装入口
+- `install_offline_bundle.ps1`：PowerShell 薄封装入口
+- `install_offline_bundle.bat`：cmd 薄封装入口
 - `bundle_manifest.json`：交付清单
 - `project\conf\db2.yaml.example`：DB2 配置模板
 - `project\docs\windows_offline_bundle_usage_guide.md`：本文
@@ -69,7 +71,7 @@ Set-Location C:\offline_mds_test\offline_bundle_windows
 执行：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\install_offline_bundle.ps1
+python .\install_offline_bundle.py
 ```
 
 安装脚本会自动完成：
@@ -79,7 +81,13 @@ powershell -ExecutionPolicy Bypass -File .\install_offline_bundle.ps1
 - 复制 `conf\db2.yaml.example` 为 `conf\db2.yaml`
 - 初始化 DuckDB
 
-如必须使用 `cmd`，也可以执行：
+如需兼容入口，也可以执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install_offline_bundle.ps1
+```
+
+或：
 
 ```bat
 cd /d C:\offline_mds_test\offline_bundle_windows
@@ -200,7 +208,7 @@ db2:
 说明离线电脑没有把 Python 3.12 加入 PATH。  
 请先确认以下命令可执行：
 
-```bat
+```powershell
 python --version
 ```
 

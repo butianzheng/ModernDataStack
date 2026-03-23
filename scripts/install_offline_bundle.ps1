@@ -1,53 +1,37 @@
 $ErrorActionPreference = "Stop"
 
-function Invoke-Checked {
-    param(
-        [Parameter(Mandatory = $true)]
-        [string[]]$Command
-    )
-
-    & $Command[0] $Command[1..($Command.Length - 1)]
-    if ($LASTEXITCODE -ne 0) {
-        throw "命令执行失败: $($Command -join ' ')"
-    }
-}
-
 $bundleDir = (Resolve-Path $PSScriptRoot).Path
-$projectDir = Join-Path $bundleDir "project"
-$wheelhouseDir = Join-Path $bundleDir "wheelhouse"
+$installer = Join-Path $bundleDir "install_offline_bundle.py"
 
-if (-not (Test-Path -LiteralPath $projectDir -PathType Container)) {
-    throw "未找到 project 目录: $projectDir"
+if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) {
+    throw "未找到 Python 安装器: $installer"
 }
 
-if (-not (Test-Path -LiteralPath $wheelhouseDir -PathType Container)) {
-    throw "未找到 wheelhouse 目录: $wheelhouseDir"
-}
-
-Push-Location $projectDir
-try {
-    if ((-not (Test-Path -LiteralPath "conf\db2.yaml")) -and (Test-Path -LiteralPath "conf\db2.yaml.example")) {
-        Copy-Item -LiteralPath "conf\db2.yaml.example" -Destination "conf\db2.yaml" -Force
+$pythonBin = $env:PYTHON_BIN
+if (-not $pythonBin) {
+    $pythonCommand = Get-Command python -ErrorAction SilentlyContinue
+    if ($pythonCommand) {
+        $pythonBin = $pythonCommand.Source
     }
-
-    $env:WHEELHOUSE_DIR = $wheelhouseDir
-    & (Join-Path $projectDir "scripts\bootstrap_env.ps1")
-
-    $pythonBin = Join-Path $projectDir ".venv\Scripts\python.exe"
-    Invoke-Checked @($pythonBin, "storage\init_db.py")
 }
-finally {
-    Pop-Location
+if (-not $pythonBin) {
+    $pyCommand = Get-Command py -ErrorAction SilentlyContinue
+    if ($pyCommand) {
+        $pythonBin = $pyCommand.Source
+    }
+}
+if (-not $pythonBin) {
+    throw "未找到可用 Python，请先安装 Python 3.12 或设置 PYTHON_BIN"
 }
 
-Write-Host ""
-Write-Host "离线安装完成。"
-Write-Host ""
-Write-Host "后续建议："
-Write-Host "  Set-Location `"$projectDir`""
-Write-Host "  `$env:DBT_COMMAND = `"$projectDir\.venv\Scripts\dbt.exe`""
-Write-Host "  & `"$projectDir\.venv\Scripts\python.exe`" `"storage\migrate.py`""
-Write-Host "  & `"$projectDir\.venv\Scripts\python.exe`" `"ops\run_smoke.py`" --job smoke --skip-export"
-Write-Host ""
-Write-Host "详细使用说明："
-Write-Host "  $projectDir\docs\windows_offline_bundle_usage_guide.md"
+if ((Split-Path $pythonBin -Leaf).ToLowerInvariant() -eq "py.exe") {
+    & $pythonBin -3 $installer
+} elseif ((Split-Path $pythonBin -Leaf).ToLowerInvariant() -eq "py") {
+    & $pythonBin -3 $installer
+} else {
+    & $pythonBin $installer
+}
+
+if ($LASTEXITCODE -ne 0) {
+    throw "Python 安装器执行失败，退出码: $LASTEXITCODE"
+}
