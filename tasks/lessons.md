@@ -27,6 +27,7 @@
 - **离线安装不要做在线 pip 升级**：只要进入 `WHEELHOUSE_DIR` 离线模式，就应避免任何额外联网动作；哪怕最终未失败，也会制造伪离线行为和噪音日志。
 - **Windows Python 3.12 不能直接复用当前 requirements.txt**：`pandas==2.0.3` 没有 `cp312 win_amd64` wheel，Windows 离线包要单独维护 [requirements_windows_py312.txt](/Users/butianzheng/Documents/trae_projects/ModernDataStack/scripts/requirements_windows_py312.txt)。
 - **脚本直跑要验证真实入口**：像 `python3 scripts/build_windows_offline_bundle.py` 这类发布命令，不能只测模块导入；必须补一个直接执行脚本的回归测试，避免 `sys.path`/包导入问题漏掉。
+- **Windows 离线安装要优先提供 PowerShell 入口**：仅给 `.bat` 在部分受限或策略化环境下体验较差；发布包至少同时提供 `install_offline_bundle.ps1` 和 `bootstrap_env.ps1`，文档默认指向 PowerShell。
 
 ## Pipeline 相关
 

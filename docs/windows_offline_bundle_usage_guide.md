@@ -29,13 +29,15 @@ offline_bundle_windows.zip
 offline_bundle_windows/
 ├── bundle_manifest.json
 ├── install_offline_bundle.bat
+├── install_offline_bundle.ps1
 ├── project/
 └── wheelhouse/
 ```
 
 关键文件：
 
-- `install_offline_bundle.bat`：Windows 离线安装入口
+- `install_offline_bundle.ps1`：推荐的 PowerShell 离线安装入口
+- `install_offline_bundle.bat`：兼容的 cmd 安装入口
 - `bundle_manifest.json`：交付清单
 - `project\conf\db2.yaml.example`：DB2 配置模板
 - `project\docs\windows_offline_bundle_usage_guide.md`：本文
@@ -58,16 +60,16 @@ C:\offline_mds_test\offline_bundle_windows
 
 ## 2. 执行离线安装
 
-打开 `cmd`，进入发布包根目录：
+推荐打开 `PowerShell`，进入发布包根目录：
 
-```bat
-cd /d C:\offline_mds_test\offline_bundle_windows
+```powershell
+Set-Location C:\offline_mds_test\offline_bundle_windows
 ```
 
 执行：
 
-```bat
-install_offline_bundle.bat
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install_offline_bundle.ps1
 ```
 
 安装脚本会自动完成：
@@ -77,43 +79,50 @@ install_offline_bundle.bat
 - 复制 `conf\db2.yaml.example` 为 `conf\db2.yaml`
 - 初始化 DuckDB
 
+如必须使用 `cmd`，也可以执行：
+
+```bat
+cd /d C:\offline_mds_test\offline_bundle_windows
+install_offline_bundle.bat
+```
+
 ## 3. 首次验收
 
 进入项目目录：
 
-```bat
-cd /d C:\offline_mds_test\offline_bundle_windows\project
-set "DBT_COMMAND=%CD%\.venv\Scripts\dbt.exe"
+```powershell
+Set-Location C:\offline_mds_test\offline_bundle_windows\project
+$env:DBT_COMMAND = "$PWD\.venv\Scripts\dbt.exe"
 ```
 
 ### 3.1 数据库迁移
 
-```bat
+```powershell
 .\.venv\Scripts\python.exe storage\migrate.py
 ```
 
 ### 3.2 健康检查
 
-```bat
+```powershell
 .\.venv\Scripts\python.exe -c "from ops.healthcheck import run_healthcheck; import json; print(json.dumps(run_healthcheck(), ensure_ascii=False, indent=2))"
 ```
 
 ### 3.3 元数据校验
 
-```bat
+```powershell
 .\.venv\Scripts\python.exe ops\metadata_cli.py validate
 .\.venv\Scripts\python.exe ops\metadata_cli.py doctor
 ```
 
 ### 3.4 smoke 验收
 
-```bat
+```powershell
 .\.venv\Scripts\python.exe ops\run_smoke.py --job smoke --skip-export
 ```
 
 如需 JSON 摘要：
 
-```bat
+```powershell
 .\.venv\Scripts\python.exe ops\run_smoke.py --job smoke --skip-export --json
 ```
 
@@ -124,28 +133,28 @@ set "DBT_COMMAND=%CD%\.venv\Scripts\dbt.exe"
 
 ### 3.5 dbt 文档
 
-```bat
+```powershell
 .\.venv\Scripts\python.exe -c "from ops.run_dbt import run_dbt_docs; import json; r = run_dbt_docs(); print(json.dumps({'passed': r['passed'], 'artifacts': r['artifacts'], 'missing': r['missing_artifacts']}, ensure_ascii=False, indent=2)); raise SystemExit(0 if r['passed'] else 1)"
 ```
 
 ### 3.6 导出验证
 
-```bat
+```powershell
 .\.venv\Scripts\python.exe ops\run_export.py
 ```
 
 ## 4. 日常运行命令
 
-每次打开新的 `cmd` 后，建议先执行：
+每次打开新的 `PowerShell` 后，建议先执行：
 
-```bat
-cd /d C:\offline_mds_test\offline_bundle_windows\project
-set "DBT_COMMAND=%CD%\.venv\Scripts\dbt.exe"
+```powershell
+Set-Location C:\offline_mds_test\offline_bundle_windows\project
+$env:DBT_COMMAND = "$PWD\.venv\Scripts\dbt.exe"
 ```
 
 常用命令：
 
-```bat
+```powershell
 .\.venv\Scripts\python.exe ops\run_smoke.py --job smoke --skip-export
 .\.venv\Scripts\python.exe ops\run_pipeline.py --job daily
 .\.venv\Scripts\python.exe ops\run_export.py
@@ -179,7 +188,7 @@ db2:
 
 4. 再执行：
 
-```bat
+```powershell
 .\.venv\Scripts\python.exe -c "from ops.healthcheck import run_healthcheck; import json; print(json.dumps(run_healthcheck(), ensure_ascii=False, indent=2))"
 .\.venv\Scripts\python.exe ops\run_pipeline.py --job daily
 ```
@@ -207,11 +216,19 @@ python --version
 
 先执行：
 
-```bat
-set "DBT_COMMAND=%CD%\.venv\Scripts\dbt.exe"
+```powershell
+$env:DBT_COMMAND = "$PWD\.venv\Scripts\dbt.exe"
 ```
 
-### 6.4 真实 DB2 无法跑通
+### 6.4 PowerShell 提示脚本执行被禁止
+
+请改为显式绕过当前会话执行策略：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install_offline_bundle.ps1
+```
+
+### 6.5 真实 DB2 无法跑通
 
 先确认：
 

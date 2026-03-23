@@ -25,13 +25,16 @@ class BuildWindowsOfflineBundleTests(unittest.TestCase):
             self.assertEqual(result["target_python_version"], "3.12")
             self.assertTrue(Path(result["archive"]).is_file())
             self.assertTrue((output_dir / "install_offline_bundle.bat").is_file())
+            self.assertTrue((output_dir / "install_offline_bundle.ps1").is_file())
             self.assertTrue((output_dir / "project" / "scripts" / "bootstrap_env.bat").is_file())
+            self.assertTrue((output_dir / "project" / "scripts" / "bootstrap_env.ps1").is_file())
             self.assertTrue((output_dir / "project" / "docs" / "windows_offline_bundle_usage_guide.md").is_file())
             self.assertTrue((output_dir / "wheelhouse").is_dir())
 
             manifest = (output_dir / "bundle_manifest.json").read_text(encoding="utf-8")
             self.assertIn('"target_os": "windows"', manifest)
             self.assertIn('"install_entry": "install_offline_bundle.bat"', manifest)
+            self.assertIn('"install_entry_powershell": "install_offline_bundle.ps1"', manifest)
 
     def test_cli_entrypoint_supports_direct_script_execution_with_skip_wheels(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -57,6 +60,7 @@ class BuildWindowsOfflineBundleTests(unittest.TestCase):
             self.assertEqual(payload["target_os"], "windows")
             self.assertEqual(payload["output_dir"], str(output_dir))
             self.assertTrue((output_dir / "install_offline_bundle.bat").is_file())
+            self.assertTrue((output_dir / "install_offline_bundle.ps1").is_file())
 
     def test_build_windows_wheelhouse_uses_windows_py312_requirements_by_default(self):
         with tempfile.TemporaryDirectory() as temp_dir:

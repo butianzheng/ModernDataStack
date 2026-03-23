@@ -1,6 +1,7 @@
 """构建 Windows 离线发布包"""
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -20,6 +21,7 @@ DEFAULT_TARGET_PLATFORM = "win_amd64"
 DEFAULT_TARGET_PYTHON_VERSION = "3.12"
 DEFAULT_TARGET_IMPLEMENTATION = "cp"
 WINDOWS_INSTALL_SCRIPT_NAME = "install_offline_bundle.bat"
+WINDOWS_POWERSHELL_INSTALL_SCRIPT_NAME = "install_offline_bundle.ps1"
 DEFAULT_WINDOWS_REQUIREMENTS_FILE = PROJECT_ROOT / "scripts" / "requirements_windows_py312.txt"
 
 
@@ -108,6 +110,10 @@ def build_windows_bundle(
         install_script_src=PROJECT_ROOT / "scripts" / WINDOWS_INSTALL_SCRIPT_NAME,
         install_script_name=WINDOWS_INSTALL_SCRIPT_NAME,
     )
+    shutil.copy2(
+        PROJECT_ROOT / "scripts" / WINDOWS_POWERSHELL_INSTALL_SCRIPT_NAME,
+        output_dir / WINDOWS_POWERSHELL_INSTALL_SCRIPT_NAME,
+    )
 
     wheelhouse_built = False
     wheel_cmd = None
@@ -131,6 +137,7 @@ def build_windows_bundle(
             "target_platform": target_platform,
             "target_python_version": target_python_version,
             "install_entry": WINDOWS_INSTALL_SCRIPT_NAME,
+            "install_entry_powershell": WINDOWS_POWERSHELL_INSTALL_SCRIPT_NAME,
             "requirements_file": str(requirements_path),
         },
     )
@@ -146,6 +153,7 @@ def build_windows_bundle(
         "target_os": "windows",
         "target_platform": target_platform,
         "target_python_version": target_python_version,
+        "install_entry_powershell": WINDOWS_POWERSHELL_INSTALL_SCRIPT_NAME,
         "requirements_file": str(requirements_path),
     }
 

@@ -77,7 +77,7 @@ dist/offline_bundle_windows.zip
 
 Windows 包关键差异：
 
-- 根目录入口为 `install_offline_bundle.bat`
+- 根目录入口同时提供 `install_offline_bundle.ps1` 与 `install_offline_bundle.bat`
 - `wheelhouse/` 为 `win_amd64 + Python 3.12` 目标轮子
 - 依赖锁定文件为 `scripts/requirements_windows_py312.txt`
 - 使用说明入口为 `project/docs/windows_offline_bundle_usage_guide.md`
@@ -85,6 +85,7 @@ Windows 包关键差异：
 建议交付前核对：
 
 - `dist/offline_bundle_windows.zip`
+- `dist/offline_bundle_windows/install_offline_bundle.ps1`
 - `dist/offline_bundle_windows/install_offline_bundle.bat`
 - `dist/offline_bundle_windows/bundle_manifest.json`
 - `dist/offline_bundle_windows/project/docs/windows_offline_bundle_usage_guide.md`

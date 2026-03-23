@@ -1059,3 +1059,52 @@
 - Windows 离线发布版已具备正式交付能力，目标环境为 `Windows 10 x64 + Python 3.12`。
 - 当前标准交付物为 [offline_bundle_windows.zip](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows.zip)。
 - 当前主机是 macOS，只完成了构建与产物核对，未在本机实际执行 `.bat` 安装流程；最终安装验收需在 Windows 离线电脑按文档再跑一遍。
+
+---
+
+# 任务：补充 Windows PowerShell 安装入口
+
+日期：2026-03-23
+目标：为 Windows 离线发布包补充 PowerShell 安装脚本，避免仅依赖 `cmd` 入口导致的执行不畅，并同步更新文档与回归验证。
+
+## 计划
+
+- [x] 新增 PowerShell 安装脚本并与现有 `.bat` 流程保持一致
+- [x] 将 PowerShell 入口纳入 Windows 离线包构建产物
+- [x] 更新 Windows 使用文档与发布说明
+- [x] 补充测试并完成本地验证
+
+## 审查结论
+
+### 已完成项
+
+- 新增 PowerShell 安装脚本
+  - [install_offline_bundle.ps1](/Users/butianzheng/Documents/trae_projects/ModernDataStack/scripts/install_offline_bundle.ps1)
+  - [bootstrap_env.ps1](/Users/butianzheng/Documents/trae_projects/ModernDataStack/scripts/bootstrap_env.ps1)
+- 增强 [build_windows_offline_bundle.py](/Users/butianzheng/Documents/trae_projects/ModernDataStack/scripts/build_windows_offline_bundle.py)
+  - Windows 包根目录同时输出 `.bat` 与 `.ps1`
+  - manifest 新增 `install_entry_powershell`
+- 更新文档
+  - [windows_offline_bundle_usage_guide.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/docs/windows_offline_bundle_usage_guide.md) 改为 PowerShell 主入口
+  - [release_guide.md](/Users/butianzheng/Documents/trae_projects/ModernDataStack/docs/release_guide.md) 补充 `.ps1` 交付项
+- 补充 Windows 打包测试 [test_build_windows_offline_bundle.py](/Users/butianzheng/Documents/trae_projects/ModernDataStack/tests/test_build_windows_offline_bundle.py)
+  - 校验 `install_offline_bundle.ps1`
+  - 校验 `bootstrap_env.ps1`
+  - 校验 manifest 中 PowerShell 入口字段
+
+### 本地验证
+
+- `./.venv/bin/python -m unittest tests.test_build_windows_offline_bundle tests.test_build_offline_bundle`：通过
+  - 共 `4` 个测试
+- `python3 scripts/build_windows_offline_bundle.py --force --json`：通过
+  - 已重新生成正式 Windows 离线包
+- 产物核对：通过
+  - [install_offline_bundle.ps1](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows/install_offline_bundle.ps1)
+  - [bootstrap_env.ps1](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows/project/scripts/bootstrap_env.ps1)
+  - [bundle_manifest.json](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows/bundle_manifest.json)
+  - [offline_bundle_windows.zip](/Users/butianzheng/Documents/trae_projects/ModernDataStack/dist/offline_bundle_windows.zip)
+
+### 当前结论
+
+- Windows 离线包现在提供 PowerShell 一等入口，推荐在离线电脑使用 `install_offline_bundle.ps1` 安装。
+- 兼容入口 `install_offline_bundle.bat` 继续保留。
